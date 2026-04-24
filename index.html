@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mahjong Ways Simulator</title>
+    <style>
+        body { background: #1a1a1a; color: white; font-family: sans-serif; text-align: center; }
+        .slot-machine { background: #2c3e50; border: 5px solid #f1c40f; border-radius: 10px; display: inline-block; padding: 20px; margin-top: 20px; }
+        .grid { display: grid; grid-template-columns: repeat(5, 60px); gap: 10px; margin-bottom: 20px; }
+        .tile { width: 60px; height: 80px; background: #ecf0f1; color: black; font-size: 2rem; display: flex; align-items: center; justify-content: center; border-radius: 5px; border-bottom: 5px solid #bdc3c7; }
+        .stats { font-size: 1.2rem; margin: 10px; color: #f1c40f; }
+        button { padding: 15px 30px; font-size: 1.2rem; background: #e74c3c; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        button:disabled { background: #7f8c8d; }
+        .log { color: #2ecc71; height: 20px; margin-top: 10px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <h1>🀄 Mahjong Ways Simulator</h1>
+    
+    <div class="stats">
+        Saldo: Rp <span id="balance">100000</span> | Spin ke: <span id="spin-count">0</span>
+    </div>
+
+    <div class="slot-machine">
+        <div id="grid" class="grid">
+            </div>
+        <button id="spin-btn" onclick="spin()">SPIN (1.000)</button>
+        <div id="status-log" class="log"></div>
+    </div>
+
+    <audio id="bg-music" loop>
+        <source src="musik_mahjong.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        let balance = 100000;
+        let spinCount = 0;
+        const symbols = ["🀅", "🀄", "🀆", "🀙", "🀐", "🔔"];
+        const music = document.getElementById('bg-music');
+
+        // Munculkan grid awal
+        function createGrid() {
+            const gridDiv = document.getElementById('grid');
+            gridDiv.innerHTML = "";
+            for (let i = 0; i < 15; i++) {
+                let div = document.createElement('div');
+                div.className = "tile";
+                div.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+                gridDiv.appendChild(div);
+            }
+        }
+
+        function spin() {
+            if (balance < 1000) return alert("Saldo Habis!");
+            
+            // Putar musik saat pertama kali klik (kebijakan browser)
+            music.play().catch(() => {});
+
+            balance -= 1000;
+            spinCount++;
+            document.getElementById('balance').innerText = balance;
+            document.getElementById('spin-count').innerText = spinCount;
+            document.getElementById('status-log').innerText = "Memutar...";
+
+            const tiles = document.querySelectorAll('.tile');
+            let isScatter = (spinCount % 5 === 0);
+
+            tiles.forEach((tile, index) => {
+                tile.style.opacity = "0.3";
+                setTimeout(() => {
+                    let randomSym = symbols[Math.floor(Math.random() * symbols.length)];
+                    
+                    // Logika Scatter setiap 5x spin
+                    if (isScatter && [6, 7, 8].includes(index)) {
+                        tile.innerText = "🀫";
+                        tile.style.background = "#f1c40f";
+                    } else {
+                        tile.innerText = randomSym;
+                        tile.style.background = "#ecf0f1";
+                    }
+                    tile.style.opacity = "1";
+                }, 100 * (index % 5));
+            });
+
+            setTimeout(() => {
+                if (isScatter) {
+                    balance += 25000;
+                    document.getElementById('status-log').innerText = "✨ SCATTER! +25.000";
+                    document.getElementById('balance').innerText = balance;
+                } else {
+                    document.getElementById('status-log').innerText = "Coba Lagi!";
+                }
+            }, 1000);
+        }
+
+        createGrid();
+    </script>
+</body>
+</html>
